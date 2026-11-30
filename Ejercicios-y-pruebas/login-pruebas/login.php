@@ -31,44 +31,6 @@ bhvmcvjmdm73jc1n5kmj15b536
 8dpk1cht27dubtj030i1iqvl82
 */
 
-function loginValidate(string $user, string $password): bool
-{
-  $validUser = "andres";
-  $validPasswordHash = '$2y$10$ldOKWq6Qvu//J00JOQEjH.vnD7MoOTHz05d4I.T1hSWlcx9h2vrpa';
-
-  // primero miro si hay algo en blanco
-  if ($user === "" || $password === "") {
-    $_SESSION['message'] = "No puedes dejar el usuario o la contraseña en blanco";
-    return false;
-  }
-
-  // luego miro si los datos no coinciden
-  if ($user !== $validUser || ! password_verify($password, $validPasswordHash)) {
-    $_SESSION['message'] = "El usuario o contraseña introducidos no son los correctos";
-    return false;
-  }
-
-  // si no ha entrado en ninguno de los dos, está todo bien
-  return true;
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $user = trim($_POST['user']);
-  $password = $_POST['password'];
-
-  if (loginValidate($user, $password)) {
-    session_regenerate_id(true);
-    $_SESSION['user'] = $user;
-
-    if (isset($_POST['recordar'])) {
-      setcookie('nombre', $user, time() + 30 * 24 * 60 * 60);
-    }
-
-    header('Location: bienvenida.php');
-    exit;
-  }
-}
-
 $message = $_SESSION['message'] ?? "";
 unset($_SESSION['message']);
 
@@ -85,9 +47,9 @@ unset($_SESSION['message']);
 
 <body>
   <?= $message ?>
-  <form method="POST">
+  <form action="auth.php" method="POST">
     <label for="user">Usuario:</label>
-    <input id="user" type="text" name="user" value="<?= $_COOKIE['nombre'] ?? '' ?>">
+    <input id="user" type="text" name="user" value="<?= htmlspecialchars($_COOKIE['nombre'] ?? '') ?>">
 
     <label for="remember">Recordar usuario</label>
     <input id="remember" name="recordar" type="checkbox">
